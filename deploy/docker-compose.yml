@@ -1,0 +1,44 @@
+services:
+  backend:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    container_name: qryvix-api
+    environment:
+      QRYVIX_ENV: development
+      QRYVIX_LLM_MODE: ${QRYVIX_LLM_MODE:-auto}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      QRYVIX_JWT_SECRET: ${QRYVIX_JWT_SECRET:-change-me-in-production-min-16-chars}
+      QRYVIX_CORS_ORIGINS: http://localhost:3000,http://127.0.0.1:3000
+      QRYVIX_STATE_DIR: /app/data/runtime
+      QRYVIX_AUTH_DB_PATH: /app/data/runtime/auth.db
+    ports:
+      - "8000:8000"
+    volumes:
+      - qryvix_runtime:/app/data/runtime
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=3)"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+
+  frontend:
+    image: node:22-alpine
+    container_name: qryvix-web
+    working_dir: /app
+    command: sh -c "npm install && npm run build && npm run start -- -H 0.0.0.0 -p 3000"
+    environment:
+      NEXT_PUBLIC_API_URL: http://127.0.0.1:8000
+    ports:
+      - "3000:3000"
+    volumes:
+      - ../web:/app
+      - /app/node_modules
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  qryvix_runtime:

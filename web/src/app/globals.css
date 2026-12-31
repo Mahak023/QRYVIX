@@ -1,0 +1,101 @@
+@import "tailwindcss";
+
+:root,
+html[data-theme="dark"] {
+  --qv-bg: #0b0e14;
+  --qv-surface: #141822;
+  --qv-surface-alt: #1b2130;
+  --qv-border: #262e42;
+  --qv-text: #f8fafc;
+  --qv-muted: #94a3b8;
+  --qv-cyan: #0ea5e9;
+  --qv-brand: #6366f1;
+  --qv-purple: #7c3aed;
+  --qv-accent: #ffd21f;
+  --qv-soft: #a5b4fc;
+}
+
+html[data-theme="light"] {
+  --qv-bg: #f4f6fb;
+  --qv-surface: #ffffff;
+  --qv-surface-alt: #eef2f9;
+  --qv-border: #dbe2ee;
+  --qv-text: #0f172a;
+  --qv-muted: #475569;
+  --qv-cyan: #0284c7;
+  --qv-brand: #4f46e5;
+  --qv-purple: #7c3aed;
+  --qv-accent: #eab308;
+  --qv-soft: #4338ca;
+}
+
+html,
+body {
+  background-color: var(--qv-bg);
+  color: var(--qv-text);
+  font-family: "DM Sans", Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.qv-gradient-text {
+  background: linear-gradient(120deg, #38bdf8 0%, #6366f1 55%, #a855f7 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.qv-gradient-btn {
+  background: linear-gradient(120deg, #0ea5e9 0%, #6366f1 52%, #7c3aed 100%);
+}
+
+.qv-gradient-btn:hover {
+  filter: brightness(1.08);
+}
+
+/* Harmonize card surfaces cleanly in light mode without altering dark theme */
+html[data-theme="light"] .bg-\[\#0d0f12\] {
+  background-color: #f4f6fb !important;
+}
+
+html[data-theme="light"] .bg-\[\#0f1116\] {
+  background-color: #eef2f9 !important;
+}
+
+html[data-theme="light"] .bg-\[\#16181e\],
+html[data-theme="light"] .bg-\[\#16181e\]\/70 {
+  background-color: #ffffff !important;
+}
+
+html[data-theme="light"] .bg-\[\#1e2029\] {
+  background-color: #eef2f9 !important;
+}
+
+html[data-theme="light"] .border-\[\#2a2d3a\] {
+  border-color: #dbe2ee !important;
+}
+
+html[data-theme="light"] .text-white {
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] .text-\[\#e5e7eb\],
+html[data-theme="light"] .text-\[\#d1d5db\] {
+  color: #334155 !important;
+}
+
+html[data-theme="light"] .text-\[\#9ca3af\] {
+  color: #64748b !important;
+}
+
+html[data-theme="light"] .text-\[\#c7aaff\] {
+  color: #4f46e5 !important;
+}
+
+html[data-theme="light"] .qv-keep-white {
+  color: #ffffff !important;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #334155 transparent;
+}

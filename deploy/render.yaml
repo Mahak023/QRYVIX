@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: qryvix-bi-api
+    runtime: docker
+    plan: starter
+    region: oregon
+    dockerfilePath: ./deploy/Dockerfile
+    healthCheckPath: /api/v1/health
+    autoDeploy: true
+    disk:
+      name: qryvix-runtime
+      mountPath: /app/data/runtime
+      sizeGB: 1
+    envVars:
+      - key: QRYVIX_ENV
+        value: production
+      - key: QRYVIX_LLM_MODE
+        value: auto
+      - key: QRYVIX_LOG_FORMAT
+        value: json
+      - key: QRYVIX_JWT_SECRET
+        generateValue: true
+      - key: GROQ_API_KEY
+        sync: false
+      - key: QRYVIX_CORS_ORIGINS
+        sync: false
+      - key: QRYVIX_STATE_DIR
+        value: /app/data/runtime
+      - key: QRYVIX_AUTH_DB_PATH
+        value: /app/data/runtime/auth.db

@@ -1,0 +1,101 @@
+name: QRYVIX Full-Stack CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+permissions:
+  contents: read
+
+jobs:
+  backend-quality-security-tests:
+    name: Backend (Lint, Typecheck, Bandit, Audit, Pytest, Benchmark)
+    runs-on: ubuntu-latest
+    env:
+      QRYVIX_ENV: test
+      QRYVIX_LLM_MODE: offline
+      GROQ_API_KEY: ""
+      QRYVIX_JWT_SECRET: ci-ephemeral-secret-key-not-for-production-use
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+          pip install --no-deps -e .
+
+      - name: Check formatting (ruff format)
+        run: ruff format --check src tests eval scripts legacy
+
+      - name: Lint (ruff check)
+        run: ruff check src tests eval scripts legacy
+
+      - name: Type check (mypy)
+        run: mypy src/qryvix
+
+      - name: Static security scan (Bandit)
+        run: bandit -r src/qryvix -ll -ii
+
+      - name: Dependency vulnerability scan (pip-audit)
+        run: pip-audit -r requirements.txt
+
+      - name: Build DuckDB warehouse
+        run: python scripts/loader.py
+
+      - name: Run full pytest suite with coverage
+        run: pytest -v --cov=qryvix --cov-report=term-missing --cov-report=xml
+
+      - name: Run 35-question benchmark evaluation
+        run: python eval/run_benchmark.py
+
+      - name: Upload CI artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qryvix-backend-reports
+          path: |
+            eval/latest_benchmark_results.json
+            coverage.xml
+
+  frontend-build-and-audit:
+    name: Frontend (Next.js Typecheck, Build, npm audit)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: TypeScript typecheck
+        run: npm run typecheck
+
+      - name: Production build
+        env:
+          NEXT_PUBLIC_API_URL: https://api.example.com
+        run: npm run build
+
+      - name: npm high/critical vulnerability audit
+        run: npm audit --audit-level=high

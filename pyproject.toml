@@ -1,0 +1,82 @@
+[build-system]
+requires = ["setuptools>=75.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qryvix-bi"
+version = "2.0.0"
+description = "QRYVIX — Reliable AI-powered Business Intelligence application with SQLGlot security, LangGraph orchestration, semantic metrics layer, and automated evaluation."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "duckdb>=1.1.0,<2.0.0",
+    "pandas>=2.2.0,<3.0.0",
+    "numpy>=1.26.0,<3.0.0",
+    "openpyxl>=3.1.2,<4.0.0",
+    "xlrd>=2.0.1,<3.0.0",
+    "pydantic>=2.8.0,<3.0.0",
+    "pydantic-settings>=2.4.0,<3.0.0",
+    "python-dotenv>=1.0.1,<2.0.0",
+    "sqlglot>=25.0.0,<28.0.0",
+    "langchain-core>=0.3.0,<1.0.0",
+    "langchain-groq>=0.2.0,<1.0.0",
+    "langgraph>=0.2.28,<1.0.0",
+    "langgraph-checkpoint-sqlite>=2.0.0,<4.0.0",
+    "streamlit>=1.39.0,<2.0.0",
+    "plotly>=5.24.0,<7.0.0",
+    "fastapi>=0.115.0,<1.0.0",
+    "uvicorn[standard]>=0.30.0,<1.0.0",
+    "PyJWT>=2.9.0,<3.0.0",
+    "httpx>=0.27.0,<1.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0,<9.0.0",
+    "pytest-cov>=5.0.0,<7.0.0",
+    "ruff>=0.7.0,<1.0.0",
+    "mypy>=1.11.0,<2.0.0",
+    "pandas-stubs>=2.2.0,<3.0.0",
+    "bandit>=1.7.10,<2.0.0",
+    "pip-audit>=2.7.3,<3.0.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", ".", "legacy"]
+addopts = "-ra --strict-markers"
+markers = [
+    "security: SQL security and injection prevention tests",
+    "integration: end-to-end database, agent, and app integration tests",
+    "benchmark: benchmark evaluation tests across 30+ business questions",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests", "eval"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "SIM"]
+ignore = [
+    "S101",  # assert allowed in tests
+    "S608",  # controlled parameterized/allowlisted SQL generation
+    "E501",  # ruff format manages line layout; SQL/prompt string literals may exceed 100 chars
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S"]
+"eval/*" = ["S"]
+
+[tool.mypy]
+python_version = "3.13"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = false
+check_untyped_defs = true
+ignore_missing_imports = true
+mypy_path = "src"
+packages = ["qryvix"]

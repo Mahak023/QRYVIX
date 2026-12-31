@@ -1,7 +1,49 @@
-.env
+# Secrets & environment files (keep only .env.example)
+.env*
+!.env.example
+web/.env*
+!web/.env.example
+
+# Python virtual environments
+.venv/
 venv/
+env/
+
+# Python artifacts & caches
 __pycache__/
-.idea/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Frontend build, dependencies & test artifacts
+web/node_modules/
+web/.next/
+web/out/
+web/test-results/
+web/playwright-report/
+web/tsconfig.tsbuildinfo
+
+# Local runtime state & generated warehouse
 data/warehouse.duckdb
+data/warehouse.duckdb.wal
+data/warehouse.duckdb.tmp
+data/runtime/
 chats.json
 memory.db
+memory.db-shm
+memory.db-wal
+*.log
+
+# IDE & OS files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
